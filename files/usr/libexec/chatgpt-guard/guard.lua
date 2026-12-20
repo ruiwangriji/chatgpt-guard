@@ -49,6 +49,24 @@ local function pw()
     end
     return false
 end
+-- Hysteria 2 runs as a native client, not an Xray/sing-box "run" worker.
+-- Only recognize PassWall's default client; a server or a SOCKS-only
+-- auxiliary client must not be treated as the global transparent proxy.
+local function passwall_hy2_running()
+    local global
+    uci:foreach("passwall","global",function(section) global=global or section end)
+    if not global or global.enabled~="1" or not ok("nft -t list table inet passwall") then return false end
+    local root="/tmp/etc/passwall/"
+    for pid in capture("pidof hysteria"):gmatch("%d+") do
+        local args={}
+        for item in read("/proc/"..pid.."/cmdline"):gmatch("([^%z]*)%z") do
+            args[#args+1]=item
+        end
+        if args[1]==root.."bin/hysteria" and (args[2]=="-c" or args[2]=="--config")
+            and args[3]==root.."acl/default/global.json" and args[4]=="client" then return true end
+    end
+    return false
+end
 local function setting(name,default,low,high)
     local x=tonumber(opt(name))
     return x and x>=low and x<=high and math.floor(x) or default
@@ -425,7 +443,16 @@ local function status(sets,cache)
     if cmd=="status" then
         local extra=opt("extra") or {}
         if type(extra)=="string" then extra={extra} end
-        return dash.decorate(st,current,equal(sets,live),stamp(),extra)
+        st=dash.decorate(st,current,equal(sets,live),stamp(),extra)
+        if not st.proxy and passwall_hy2_running() then
+            -- Display only: keep Xray-only exit checks and node actions gated.
+            st.passwall.running=true
+            st.passwall.backend="hysteria2"
+            st.passwall.effective_name="Hysteria 2（运行中）"
+            st.passwall.route_note="PassWall 默认客户端"
+            st.trace={skip=true,error="此客户端不参与页面出口检测"}
+        end
+        return st
     end
     return st
 end

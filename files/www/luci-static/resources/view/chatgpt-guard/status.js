@@ -264,7 +264,9 @@ return view.extend({
 		var self = this, cls, title, desc;
 		if (m === 'ok') {
 			cls = 'cg-ok'; title = '保护正常';
-			desc = 'ChatGPT 走代理。代理断开时，会拦下已知地址的直连，代理恢复后自动恢复。';
+			desc = (st.passwall || {}).backend === 'hysteria2' ?
+				'PassWall 的 Hysteria 2 客户端正在运行。已知地址的直连仍会被拦下；此状态不代表已验证出口。' :
+				'ChatGPT 走代理。代理断开时，会拦下已知地址的直连，代理恢复后自动恢复。';
 		} else if (m === 'alarm') {
 			cls = 'cg-warn'; title = '请检查出口';
 			desc = st.passwall.alarm || st.trace.alarm;
