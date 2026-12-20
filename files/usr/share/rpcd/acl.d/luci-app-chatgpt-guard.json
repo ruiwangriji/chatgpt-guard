@@ -1,0 +1,52 @@
+{
+  "luci-app-chatgpt-guard": {
+    "description": "ChatGPT 防直连",
+    "read": {
+      "file": {
+        "/usr/libexec/chatgpt-guard/ctl status": [
+          "exec"
+        ]
+      },
+      "uci": [
+        "chatgpt_guard"
+      ]
+    },
+    "write": {
+      "file": {
+        "/usr/libexec/chatgpt-guard/ctl repair": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl selftest": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl enable": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl disable": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl refresh": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl reset": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl trace": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl trace-auto": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl passwall-apply *": [
+          "exec"
+        ],
+        "/usr/libexec/chatgpt-guard/ctl passwall-restart": [
+          "exec"
+        ]
+      },
+      "uci": [
+        "chatgpt_guard"
+      ]
+    }
+  }
+}

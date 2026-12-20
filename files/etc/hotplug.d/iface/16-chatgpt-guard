@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$ACTION" in
+	ifup|ifupdate)
+		[ ! -d /tmp/chatgpt-guard ] || touch /tmp/chatgpt-guard/link-change
+		;;
+esac

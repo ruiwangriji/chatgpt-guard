@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+umask 077
+DIR=/usr/libexec/chatgpt-guard
+RUN=/tmp/chatgpt-guard
+mkdir -p "$RUN"
+case "${1:-status}" in
+	status|dry-run|version) exec lua "$DIR/guard.lua" "${1:-status}" ;;
+	trace|trace-auto)
+		exec 8>"$RUN/trace.lock"
+		flock -n 8 || { echo '{"ok":false,"error":"正在检测出口"}'; exit 1; }
+		exec lua "$DIR/guard.lua" "$1" ;;
+	passwall-apply|passwall-restart)
+		exec 8>"$RUN/node.lock"
+		flock -n 8 || { echo '{"ok":false,"error":"正在校验节点"}'; exit 1; }
+		exec lua "$DIR/guard.lua" "$@" ;;
+	confirm) exec "$DIR/rollback.sh" confirm ;;
+	refresh|discover)
+		exec 8>"$RUN/dns.lock"
+		flock -n 8 || { echo '{"ok":false,"error":"正在更新地址"}'; exit 1; }
+		timeout 50 lua "$DIR/guard.lua" resolve
+		set -- merge ;;
+	apply|repair|check|selftest|enable|disable|reset|tick|persist) ;;
+	*) echo 'status dry-run trace check selftest repair refresh apply enable disable reset confirm version' >&2; exit 2 ;;
+esac
+exec 9>"$RUN/apply.lock"
+flock 9
+exec lua "$DIR/guard.lua" "$1"

@@ -1,0 +1,3 @@
+/etc/config/chatgpt_guard
+/etc/chatgpt-guard/cache.json
+/etc/chatgpt-guard/learn.json

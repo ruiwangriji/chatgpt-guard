@@ -1,0 +1,8 @@
+config guard 'main'
+	option enabled '1'
+	option refresh_minutes '30'
+	option retain_hours '72'
+	option voice '1'
+	option trace '1'
+	# Optional exact public IPs. Names and networks are deliberately not accepted here.
+	# list extra '192.0.2.60'

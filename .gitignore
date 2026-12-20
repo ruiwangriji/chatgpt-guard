@@ -1,0 +1,10 @@
+.DS_Store
+*.pcap
+*.key
+*.pem
+*.env
+*.tgz
+*.tar.gz
+*.log
+*.bak
+*.qcow2
